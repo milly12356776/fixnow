@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- 
+    =====================================================
+    FIXNOW - MVP de Plataforma de Serviços Residenciais
+    =====================================================
+    Desenvolvido como projeto acadêmico para alunos de 
+    graduação em Processos Gerenciais.
+    
+    Tecnologias: HTML5, CSS3, JavaScript (Vanilla)
+    Arquitetura: Single Page Application (SPA)
+    Persistência: LocalStorage
+    =====================================================
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FixNow - Plataforma de contratação de serviços residenciais">
+    <title>FixNow - Serviços Residenciais</title>
+    
+    <!-- ESTILIZAÇÃO CSS -->
+    <style>
+        /* 
+        ================================================
+        RESET E CONFIGURAÇÕES GLOBAIS
+        ================================================
+        Normalizamos os estilos padrão do navegador para
+        garantir consistência visual entre diferentes
+        dispositivos e browsers.
+        */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* 
+        Definição das variáveis CSS (Custom Properties)
+        Facilita a manutenção e consistência das cores
+        */
+        :root {
+            /* Paleta de cores em tons de azul */
+            --primary-color: #1a73e8;      /* Azul principal */
+            --primary-dark: #1557b0;        /* Azul escuro (hover) */
+            --primary-light: #e8f0fe;       /* Azul claro (backgrounds) */
+            --secondary-color: #34a853;     /* Verde para sucesso */
+            --warning-color: #fbbc04;       /* Amarelo para alertas */
+            --danger-color: #ea4335;        /* Vermelho para erros/exclusão */
+            
+            /* Cores neutras */
+            --text-primary: #202124;        /* Texto principal */
+            --text-secondary: #5f6368;      /* Texto secundário */
+            --background: #f8f9fa;          /* Fundo da página */
+            --card-background: #ffffff;     /* Fundo dos cards */
+            --border-color: #dadce0;        /* Cor das bordas */
+            
+            /* Sombras */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.1);
+            --shadow-md: 0 2px 8px rgba(0,0,0,0.12);
+            --shadow-lg: 0 4px 16px rgba(0,0,0,0.15);
+            
+            /* Espaçamentos */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            
+            /* Bordas arredondadas */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            
+            /* Transições */
+            --transition: all 0.3s ease;
+        }
+        
+        /* 
+        ================================================
+        CONFIGURAÇÃO DO BODY E CONTAINER PRINCIPAL
+        ================================================
+        Implementação do design Mobile-First com 
+        centralização em telas maiores.
+        */
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            /* Centraliza o container em telas grandes */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: var(--spacing-md);
+        }
+        
+        /* 
+        Container principal da aplicação
+        Simula a tela de um smartphone (max-width: 430px)
+        */
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            background-color: var(--card-background);
+            min-height: calc(100vh - 32px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* 
+        ================================================
+        CABEÇALHO DA APLICAÇÃO
+        ================================================
+        */
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: var(--spacing-lg);
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+        }
+        
+        /* Ícone do logo */
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .header p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        
+        /* 
+        ================================================
+        NAVEGAÇÃO POR ABAS
+        ================================================
+        Sistema de navegação entre as seções da SPA
+        */
+        
+        .nav-tabs {
+            display: flex;
+            background: var(--card-background);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: var(--spacing-md) var(--spacing-sm);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-xs);
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-tab:hover {
+            background-color: var(--primary-light);
+        }
+        
+        /* Estado ativo da aba */
+        .nav-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        .nav-tab-icon {
+            font-size: 1.25rem;
+        }
+        
+        /* 
+        ================================================
+        ÁREA DE CONTEÚDO PRINCIPAL
+        ================================================
+        Container onde as seções são exibidas/ocultadas
+        */
+        
+        .main-content {
+            padding: var(--spacing-md);
+            padding-bottom: var(--spacing-xl);
+        }
+        
+        /* Seções da aplicação (inicialmente ocultas) */
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        /* Seção ativa visível */
+        .section.active {
+            display: block;
+        }
+        
+        /* Animação de entrada */
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        /* 
+        ================================================
+        TÍTULOS DAS SEÇÕES
+        ================================================
+        */
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .section-title-icon {
+            font-size: 1.5rem;
+        }
+        
+        /* 
+        ================================================
+        DASHBOARD - CARDS DE ESTATÍSTICAS
+        ================================================
+        Grid responsivo de 2 colunas para os cards
+        */
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .stat-card {
+            background: var(--card-background);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        
+        /* Ícone do card */
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--spacing-sm);
+            font-size: 1.5rem;
+        }
+        
+        /* Cores diferentes para cada card */
+        .stat-icon.blue { background: var(--primary-light); }
+        .stat-icon.green { background: #e6f4ea; }
+        .stat-icon.yellow { background: #fef7e0; }
+        .stat-icon.purple { background: #f3e8fd; }
+        
+        /* Valor principal do card */
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        /* Label do card */
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* 
+        ================================================
+        CARDS DE PROFISSIONAIS
+        ================================================
+        Lista de profissionais disponíveis
+        */
+        
+        .professionals-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .professional-card {
+            background: var(--card-background);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            transition: var(--transition);
+        }
+        
+        .professional-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-color);
+        }
+        
+        /* Avatar do profissional */
+        .professional-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        /* Informações do profissional */
+        .professional-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .professional-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+        
+        .professional-specialty {
+            font-size: 0.875rem;
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .professional-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .professional-rating {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            color: var(--warning-color);
+        }
+        
+        .professional-price {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        /* 
+        ================================================
+        FORMULÁRIO DE SOLICITAÇÃO
+        ================================================
+        Estilos para todos os campos do formulário
+        */
+        
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        /* Campo obrigatório */
+        .form-label.required::after {
+            content: ' *';
+            color: var(--danger-color);
+        }
+        
+        /* Inputs, selects e textareas */
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: var(--spacing-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--card-background);
+            transition: var(--transition);
+        }
+        
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        /* Estado inválido */
+        .form-input.invalid,
+        .form-select.invalid,
+        .form-textarea.invalid {
+            border-color: var(--danger-color);
+        }
+        
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        /* Linha com dois campos */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+        }
+        
+        /* 
+        ================================================
+        BOTÕES
+        ================================================
+        Estilos para os diferentes tipos de botões
+        */
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        
+        /* Botão primário */
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        /* Botão secundário */
+        .btn-secondary {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            width: 100%;
+        }
+        
+        .btn-secondary:hover {
+            background: #d2e3fc;
+        }
+        
+        /* Botão de perigo (exclusão) */
+        .btn-danger {
+            background: none;
+            color: var(--danger-color);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: 0.75rem;
+        }
+        
+        .btn-danger:hover {
+            background: #fce8e6;
+        }
+        
+        /* 
+        ================================================
+        TABELA DE HISTÓRICO
+        ================================================
+        Tabela responsiva para exibição de solicitações
+        */
+        
+        .history-container {
+            background: var(--card-background);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        
+        /* Mensagem quando não há histórico */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+            opacity: 0.5;
+        }
+        
+        .empty-state-text {
+            font-size: 0.875rem;
+        }
+        
+        /* Container da tabela com scroll horizontal */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        
+        .history-table th,
+        .history-table td {
+            padding: var(--spacing-md);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+        
+        .history-table th {
+            background: var(--primary-light);
+            font-weight: 600;
+            color: var(--text-primary);
+            position: sticky;
+            top: 0;
+        }
+        
+        .history-table tbody tr:hover {
+            background: var(--primary-light);
+        }
+        
+        /* Badge de status */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-badge.scheduled {
+            background: #e6f4ea;
+            color: #1e8e3e;
+        }
+        
+        /* 
+        ================================================
+        MENSAGENS DE FEEDBACK
+        ================================================
+        Toast notifications para sucesso/erro
+        */
+        
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary);
+            color: white;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            opacity: 0;
+            transition: var(--transition);
+            max-width: calc(100% - 32px);
+            text-align: center;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        .toast.success {
+            background: var(--secondary-color);
+        }
+        
+        .toast.error {
+            background: var(--danger-color);
+        }
+        
+        /* 
+        ================================================
+        BOTÃO DE EXPORTAR CSV
+        ================================================
+        */
+        
+        .export-section {
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* 
+        ================================================
+        RESPONSIVIDADE ADICIONAL
+        ================================================
+        Ajustes para telas muito pequenas
+        */
+        
+        @media (max-width: 380px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .professional-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+        }
+        
+        /* 
+        ================================================
+        ACESSIBILIDADE
+        ================================================
+        Estilos para foco visível em navegação por teclado
+        */
+        
+        .nav-tab:focus-visible,
+        .btn:focus-visible,
+        .form-input:focus-visible,
+        .form-select:focus-visible,
+        .form-textarea:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+        
+        /* 
+        ================================================
+        SCROLLBAR CUSTOMIZADA
+        ================================================
+        */
+        
+        .table-wrapper::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .table-wrapper::-webkit-scrollbar-track {
+            background: var(--border-color);
+        }
+        
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- ESTRUTURA HTML -->
+    
+    <!-- 
+    ================================================
+    CONTAINER PRINCIPAL DA APLICAÇÃO
+    ================================================
+    Simula a interface de um aplicativo mobile
+    com largura máxima de 430px
+    -->
+    <div class="app-container">
+        
+        <!-- 
+        ================================================
+        CABEÇALHO
+        ================================================
+        Logo e tagline da aplicação
+        -->
+        <header class="header">
+            <h1>
+                <span class="logo-icon">🔧</span>
+                FixNow
+            </h1>
+            <p>Serviços residenciais na palma da sua mão</p>
+        </header>
+        
+        <!-- 
+        ================================================
+        NAVEGAÇÃO POR ABAS
+        ================================================
+        Sistema de navegação entre as 4 seções principais
+        -->
+        <nav class="nav-tabs">
+            <!-- Aba Dashboard -->
+            <button class="nav-tab active" data-tab="dashboard" aria-label="Dashboard">
+                <span class="nav-tab-icon">📊</span>
+                <span>Dashboard</span>
+            </button>
+            
+            <!-- Aba Profissionais -->
+            <button class="nav-tab" data-tab="professionals" aria-label="Profissionais">
+                <span class="nav-tab-icon">👷</span>
+                <span>Profissionais</span>
+            </button>
+            
+            <!-- Aba Solicitar -->
+            <button class="nav-tab" data-tab="request" aria-label="Solicitar">
+                <span class="nav-tab-icon">📝</span>
+                <span>Solicitar</span>
+            </button>
+            
+            <!-- Aba Histórico -->
+            <button class="nav-tab" data-tab="history" aria-label="Histórico">
+                <span class="nav-tab-icon">📋</span>
+                <span>Histórico</span>
+            </button>
+        </nav>
+        
+        <!-- 
+        ================================================
+        ÁREA DE CONTEÚDO PRINCIPAL
+        ================================================
+        Onde as seções são renderizadas
+        -->
+        <main class="main-content">
+            
+            <!-- DASHBOARD -->
+            <!-- 
+            Seção que exibe os 4 cards de estatísticas:
+            - Total de profissionais
+            - Total de solicitações
+            - Avaliação média
+            - Categorias disponíveis
+            -->
+            <section id="dashboard" class="section active">
+                <h2 class="section-title">
+                    <span class="section-title-icon">📊</span>
+                    Painel de Controle
+                </h2>
+                
+                <!-- Grid de cards estatísticos -->
+                <div class="dashboard-grid">
+                    <!-- Card: Total de Profissionais -->
+                    <div class="stat-card">
+                        <div class="stat-icon blue">👷</div>
+                        <div class="stat-value" id="totalProfessionals">6</div>
+                        <div class="stat-label">Profissionais</div>
+                    </div>
+                    
+                    <!-- Card: Total de Solicitações -->
+                    <div class="stat-card">
+                        <div class="stat-icon green">📝</div>
+                        <div class="stat-value" id="totalRequests">0</div>
+                        <div class="stat-label">Solicitações</div>
+                    </div>
+                    
+                    <!-- Card: Avaliação Média -->
+                    <div class="stat-card">
+                        <div class="stat-icon yellow">⭐</div>
+                        <div class="stat-value" id="averageRating">4.8</div>
+                        <div class="stat-label">Avaliação Média</div>
+                    </div>
+                    
+                    <!-- Card: Categorias Disponíveis -->
+                    <div class="stat-card">
+                        <div class="stat-icon purple">🏷️</div>
+                        <div class="stat-value" id="totalCategories">6</div>
+                        <div class="stat-label">Categorias</div>
+                    </div>
+                </div>
+                
+                <!-- Resumo de Categorias -->
+                <h3 class="section-title" style="font-size: 1rem; margin-top: var(--spacing-lg);">
+                    <span class="section-title-icon">🏷️</span>
+                    Categorias de Serviços
+                </h3>
+                
+                <div id="categoriesList" class="professionals-list">
+                    <!-- Preenchido dinamicamente via JavaScript -->
+                </div>
+            </section>
+            
+            <!-- PROFISSIONAIS -->
+            <!-- 
+            Seção que lista todos os profissionais cadastrados
+            com suas informações: foto, nome, especialidade,
+            avaliação e valor por hora
+            -->
+            <section id="professionals" class="section">
+                <h2 class="section-title">
+                    <span class="section-title-icon">👷</span>
+                    Nossos Profissionais
+                </h2>
+                
+                <div id="professionalsList" class="professionals-list">
+                    <!-- Preenchido dinamicamente via JavaScript -->
+                </div>
+            </section>
+            
+            <!-- FORMULÁRIO DE SOLICITAÇÃO -->
+            <!-- 
+            Formulário para solicitar um serviço
+            com validação de campos obrigatórios
+            -->
+            <section id="request" class="section">
+                <h2 class="section-title">
+                    <span class="section-title-icon">📝</span>
+                    Nova Solicitação
+                </h2>
+                
+                <form id="requestForm">
+                    <!-- Campo: Nome do Cliente -->
+                    <div class="form-group">
+                        <label class="form-label required" for="clientName">Nome do Cliente</label>
+                        <input 
+                            type="text" 
+                            id="clientName" 
+                            class="form-input" 
+                            placeholder="Digite seu nome completo"
+                            required
+                        >
+                    </div>
+                    
+                    <!-- Campo: Categoria do Serviço -->
+                    <div class="form-group">
+                        <label class="form-label required" for="serviceCategory">Categoria do Serviço</label>
+                        <select id="serviceCategory" class="form-select" required>
+                            <option value="">Selecione uma categoria</option>
+                            <!-- Opções preenchidas via JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <!-- Campo: Profissional -->
+                    <div class="form-group">
+                        <label class="form-label required" for="professionalSelect">Profissional</label>
+                        <select id="professionalSelect" class="form-select" required>
+                            <option value="">Selecione a categoria primeiro</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Campo: Descrição do Problema -->
+                    <div class="form-group">
+                        <label class="form-label required" for="problemDescription">Descrição do Problema</label>
+                        <textarea 
+                            id="problemDescription" 
+                            class="form-textarea" 
+                            placeholder="Descreva o serviço que você precisa..."
+                            required
+                        ></textarea>
+                    </div>
+                    
+                    <!-- Campo: Endereço -->
+                    <div class="form-group">
+                        <label class="form-label required" for="address">Endereço</label>
+                        <input 
+                            type="text" 
+                            id="address" 
+                            class="form-input" 
+                            placeholder="Rua, número, bairro, cidade"
+                            required
+                        >
+                    </div>
+                    
+                    <!-- Linha com Data e Horário -->
+                    <div class="form-row">
+                        <!-- Campo: Data Desejada -->
+                        <div class="form-group">
+                            <label class="form-label required" for="serviceDate">Data</label>
+                            <input 
+                                type="date" 
+                                id="serviceDate" 
+                                class="form-input"
+                                required
+                            >
+                        </div>
+                        
+                        <!-- Campo: Horário Desejado -->
+                        <div class="form-group">
+                            <label class="form-label required" for="serviceTime">Horário</label>
+                            <input 
+                                type="time" 
+                                id="serviceTime" 
+                                class="form-input"
+                                required
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- Valor Estimado -->
+                    <div class="form-group">
+                        <label class="form-label">Valor Estimado (1 hora)</label>
+                        <div id="estimatedValue" class="form-input" style="background: var(--primary-light); color: var(--primary-color); font-weight: 600;">
+                            Selecione um profissional
+                        </div>
+                    </div>
+                    
+                    <!-- Botão de Envio -->
+                    <button type="submit" class="btn btn-primary">
+                        <span>✓</span>
+                        Solicitar Serviço
+                    </button>
+                </form>
+            </section>
+            
+            <!-- HISTÓRICO -->
+            <!-- 
+            Seção que exibe a tabela de solicitações realizadas
+            com opção de exclusão individual e exportação CSV
+            -->
+            <section id="history" class="section">
+                <h2 class="section-title">
+                    <span class="section-title-icon">📋</span>
+                    Histórico de Solicitações
+                </h2>
+                
+                <div class="history-container">
+                    <div id="historyContent">
+                        <!-- Preenchido dinamicamente via JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- EXPORTAÇÃO CSV -->
+                <div class="export-section" id="exportSection" style="display: none;">
+                    <button class="btn btn-secondary" id="exportCSV">
+                        <span>📥</span>
+                        Exportar Relatório CSV
+                    </button>
+                </div>
+            </section>
+        </main>
+        
+        <!-- 
+        ================================================
+        TOAST DE NOTIFICAÇÃO
+        ================================================
+        Elemento para exibir mensagens de sucesso/erro
+        -->
+        <div id="toast" class="toast"></div>
+    </div>
+    
+    <!-- JAVASCRIPT -->
+    <script>
+        /*
+        ================================================
+        FIXNOW - LÓGICA DA APLICAÇÃO
+        ================================================
+        
+        Este script controla toda a funcionalidade da SPA:
+        - Navegação entre abas
+        - CRUD de solicitações
+        - Persistência com localStorage
+        - Validação de formulários
+        - Exportação CSV
+        
+        ================================================
+        */
+        
+        // ================================================
+        // DADOS DOS PROFISSIONAIS
+        // ================================================
+        /*
+        Array de objetos contendo os profissionais 
+        pré-cadastrados conforme especificação.
+        Cada objeto possui: id, nome, especialidade, 
+        avaliação, valor por hora e iniciais para avatar.
+        */
+        
+        const professionals = [
+            {
+                id: 1,
+                name: 'João Silva',
+                specialty: 'Eletricista',
+                rating: 4.8,
+                hourlyRate: 80,
+                initials: 'JS'
+            },
+            {
+                id: 2,
+                name: 'Carlos Souza',
+                specialty: 'Encanador',
+                rating: 4.7,
+                hourlyRate: 90,
+                initials: 'CS'
+            },
+            {
+                id: 3,
+                name: 'Marcos Lima',
+                specialty: 'Pintor',
+                rating: 4.9,
+                hourlyRate: 70,
+                initials: 'ML'
+            },
+            {
+                id: 4,
+                name: 'Pedro Santos',
+                specialty: 'Montador de Móveis',
+                rating: 4.6,
+                hourlyRate: 60,
+                initials: 'PS'
+            },
+            {
+                id: 5,
+                name: 'Ana Costa',
+                specialty: 'Diarista',
+                rating: 4.8,
+                hourlyRate: 50,
+                initials: 'AC'
+            },
+            {
+                id: 6,
+                name: 'Lucas Ferreira',
+                specialty: 'Técnico de Informática',
+                rating: 4.9,
+                hourlyRate: 100,
+                initials: 'LF'
+            }
+        ];
+        
+        // ================================================
+        // CATEGORIAS DE SERVIÇOS
+        // ================================================
+        /*
+        Array com as categorias de serviços disponíveis
+        e seus respectivos ícones para exibição
+        */
+        
+        const categories = [
+            { name: 'Eletricista', icon: '⚡' },
+            { name: 'Encanador', icon: '🔧' },
+            { name: 'Pintor', icon: '🎨' },
+            { name: 'Montador de Móveis', icon: '🪑' },
+            { name: 'Diarista', icon: '🧹' },
+            { name: 'Técnico de Informática', icon: '💻' }
+        ];
+        
+        // ================================================
+        // LOCALSTORAGE - FUNÇÕES DE PERSISTÊNCIA
+        // ================================================
+        /*
+        Funções para gerenciar a persistência de dados
+        no localStorage do navegador
+        */
+        
+        /**
+         * Obtém o histórico de solicitações do localStorage
+         * @returns {Array} Array de objetos de solicitação
+         */
+        function getHistory() {
+            // Tenta recuperar o histórico do localStorage
+            const history = localStorage.getItem('fixnow_history');
+            // Se existir, converte de JSON para objeto; senão, retorna array vazio
+            return history ? JSON.parse(history) : [];
+        }
+        
+        /**
+         * Salva o histórico de solicitações no localStorage
+         * @param {Array} history - Array de objetos de solicitação
+         */
+        function saveHistory(history) {
+            // Converte o array para JSON e salva no localStorage
+            localStorage.setItem('fixnow_history', JSON.stringify(history));
+        }
+        
+        /**
+         * Adiciona uma nova solicitação ao histórico
+         * @param {Object} request - Objeto com dados da solicitação
+         */
+        function addToHistory(request) {
+            // Obtém histórico atual
+            const history = getHistory();
+            // Gera um ID único baseado em timestamp
+            request.id = Date.now();
+            // Adiciona status padrão
+            request.status = 'Agendado';
+            // Adiciona ao início do array (mais recentes primeiro)
+            history.unshift(request);
+            // Salva no localStorage
+            saveHistory(history);
+        }
+        
+        /**
+         * Remove uma solicitação do histórico pelo ID
+         * @param {number} id - ID da solicitação a remover
+         */
+        function removeFromHistory(id) {
+            // Obtém histórico atual
+            const history = getHistory();
+            // Filtra removendo o item com o ID especificado
+            const filtered = history.filter(item => item.id !== id);
+            // Salva o histórico atualizado
+            saveHistory(filtered);
+            // Atualiza a interface
+            renderHistory();
+            updateDashboard();
+            // Exibe mensagem de confirmação
+            showToast('Solicitação excluída com sucesso!', 'success');
+        }
+        
+        // ================================================
+        // NAVEGAÇÃO ENTRE ABAS
+        // ================================================
+        /*
+        Sistema de navegação SPA que alterna a visibilidade
+        das seções baseado na aba selecionada
+        */
+        
+        /**
+         * Inicializa os event listeners das abas de navegação
+         */
+        function initNavigation() {
+            // Seleciona todas as abas de navegação
+            const tabs = document.querySelectorAll('.nav-tab');
+            
+            // Adiciona listener de clique em cada aba
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove classe 'active' de todas as abas
+                    tabs.forEach(t => t.classList.remove('active'));
+                    // Adiciona classe 'active' na aba clicada
+                    tab.classList.add('active');
+                    
+                    // Obtém o ID da seção a ser exibida
+                    const targetSection = tab.dataset.tab;
+                    
+                    // Oculta todas as seções
+                    document.querySelectorAll('.section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    // Exibe a seção correspondente
+                    document.getElementById(targetSection).classList.add('active');
+                });
+            });
+        }
+        
+        // ================================================
+        // DASHBOARD - RENDERIZAÇÃO
+        // ================================================
+        /*
+        Funções para atualizar os cards estatísticos
+        e a lista de categorias no Dashboard
+        */
+        
+        /**
+         * Atualiza os valores exibidos nos cards do Dashboard
+         */
+        function updateDashboard() {
+            // Obtém histórico para contar solicitações
+            const history = getHistory();
+            
+            // Atualiza total de profissionais
+            document.getElementById('totalProfessionals').textContent = professionals.length;
+            
+            // Atualiza total de solicitações
+            document.getElementById('totalRequests').textContent = history.length;
+            
+            // Calcula e atualiza avaliação média
+            const avgRating = professionals.reduce((sum, p) => sum + p.rating, 0) / professionals.length;
+            document.getElementById('averageRating').textContent = avgRating.toFixed(1);
+            
+            // Atualiza total de categorias
+            document.getElementById('totalCategories').textContent = categories.length;
+        }
+        
+        /**
+         * Renderiza a lista de categorias no Dashboard
+         */
+        function renderCategories() {
+            const container = document.getElementById('categoriesList');
+            
+            // Gera o HTML para cada categoria
+            container.innerHTML = categories.map(category => {
+                // Conta quantos profissionais tem em cada categoria
+                const count = professionals.filter(p => p.specialty === category.name).length;
+                
+                return `
+                    <div class="professional-card" style="cursor: default;">
+                        <div class="professional-avatar" style="background: var(--primary-light); color: var(--primary-color);">
+                            ${category.icon}
+                        </div>
+                        <div class="professional-info">
+                            <div class="professional-name">${category.name}</div>
+                            <div class="professional-meta">
+                                <span>👷 ${count} profissional(is)</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // ================================================
+        // PROFISSIONAIS - RENDERIZAÇÃO
+        // ================================================
+        /*
+        Função para renderizar a lista de cards de profissionais
+        */
+        
+        /**
+         * Renderiza a lista de profissionais disponíveis
+         */
+        function renderProfessionals() {
+            const container = document.getElementById('professionalsList');
+            
+            // Gera o HTML para cada profissional
+            container.innerHTML = professionals.map(professional => `
+                <div class="professional-card">
+                    <!-- Avatar com iniciais do nome -->
+                    <div class="professional-avatar">
+                        ${professional.initials}
+                    </div>
+                    
+                    <!-- Informações do profissional -->
+                    <div class="professional-info">
+                        <div class="professional-name">${professional.name}</div>
+                        <div class="professional-specialty">${professional.specialty}</div>
+                        <div class="professional-meta">
+                            <!-- Avaliação com estrela -->
+                            <span class="professional-rating">
+                                ⭐ ${professional.rating.toFixed(1)}
+                            </span>
+                            <!-- Valor por hora -->
+                            <span class="professional-price">
+                                R$ ${professional.hourlyRate}/h
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // ================================================
+        // FORMULÁRIO DE SOLICITAÇÃO - SETUP E VALIDAÇÃO
+        // ================================================
+        /*
+        Funções para configurar e validar o formulário
+        de nova solicitação de serviço
+        */
+        
+        /**
+         * Inicializa o formulário com as opções de categorias
+         * e configura os event listeners
+         */
+        function initForm() {
+            const categorySelect = document.getElementById('serviceCategory');
+            const professionalSelect = document.getElementById('professionalSelect');
+            const form = document.getElementById('requestForm');
+            const dateInput = document.getElementById('serviceDate');
+            
+            // Define a data mínima como hoje
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+            
+            // Popula o select de categorias
+            categorySelect.innerHTML = '<option value="">Selecione uma categoria</option>';
+            categories.forEach(category => {
+                categorySelect.innerHTML += `
+                    <option value="${category.name}">${category.icon} ${category.name}</option>
+                `;
+            });
+            
+            // Listener para filtrar profissionais por categoria
+            categorySelect.addEventListener('change', () => {
+                const selectedCategory = categorySelect.value;
+                
+                // Filtra profissionais da categoria selecionada
+                const filteredProfessionals = professionals.filter(
+                    p => p.specialty === selectedCategory
+                );
+                
+                // Atualiza o select de profissionais
+                if (filteredProfessionals.length > 0) {
+                    professionalSelect.innerHTML = '<option value="">Selecione um profissional</option>';
+                    filteredProfessionals.forEach(p => {
+                        professionalSelect.innerHTML += `
+                            <option value="${p.id}" data-rate="${p.hourlyRate}">
+                                ${p.name} - ⭐ ${p.rating} - R$ ${p.hourlyRate}/h
+                            </option>
+                        `;
+                    });
+                } else {
+                    professionalSelect.innerHTML = '<option value="">Nenhum profissional disponível</option>';
+                }
+                
+                // Reseta o valor estimado
+                document.getElementById('estimatedValue').textContent = 'Selecione um profissional';
+            });
+            
+            // Listener para atualizar valor estimado
+            professionalSelect.addEventListener('change', () => {
+                const selectedOption = professionalSelect.options[professionalSelect.selectedIndex];
+                const rate = selectedOption.dataset.rate;
+                
+                if (rate) {
+                    document.getElementById('estimatedValue').textContent = `R$ ${rate},00`;
+                } else {
+                    document.getElementById('estimatedValue').textContent = 'Selecione um profissional';
+                }
+            });
+            
+            // Listener de submit do formulário
+            form.addEventListener('submit', handleFormSubmit);
+        }
+        
+        /**
+         * Processa o envio do formulário de solicitação
+         * @param {Event} event - Evento de submit do formulário
+         */
+        function handleFormSubmit(event) {
+            // Previne o comportamento padrão do form
+            event.preventDefault();
+            
+            // Coleta os valores do formulário
+            const clientName = document.getElementById('clientName').value.trim();
+            const category = document.getElementById('serviceCategory').value;
+            const professionalId = parseInt(document.getElementById('professionalSelect').value);
+            const description = document.getElementById('problemDescription').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const date = document.getElementById('serviceDate').value;
+            const time = document.getElementById('serviceTime').value;
+            
+            // Validação básica
+            if (!clientName || !category || !professionalId || !description || !address || !date || !time) {
+                showToast('Por favor, preencha todos os campos obrigatórios.', 'error');
+                return;
+            }
+            
+            // Busca dados do profissional selecionado
+            const professional = professionals.find(p => p.id === professionalId);
+            
+            // Cria objeto da solicitação
+            const request = {
+                clientName,
+                category,
+                professionalId,
+                professionalName: professional.name,
+                description,
+                address,
+                date,
+                time,
+                value: professional.hourlyRate,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Salva no histórico
+            addToHistory(request);
+            
+            // Limpa o formulário
+            document.getElementById('requestForm').reset();
+            document.getElementById('professionalSelect').innerHTML = '<option value="">Selecione a categoria primeiro</option>';
+            document.getElementById('estimatedValue').textContent = 'Selecione um profissional';
+            
+            // Atualiza Dashboard e Histórico
+            updateDashboard();
+            renderHistory();
+            
+            // Exibe mensagem de sucesso
+            showToast('Serviço solicitado com sucesso! ✓', 'success');
+            
+            // Navega para a aba de histórico após 1.5s
+            setTimeout(() => {
+                document.querySelector('[data-tab="history"]').click();
+            }, 1500);
+        }
+        
+        // ================================================
+        // HISTÓRICO - RENDERIZAÇÃO
+        // ================================================
+        /*
+        Função para renderizar a tabela de histórico
+        de solicitações realizadas
+        */
+        
+        /**
+         * Renderiza a tabela de histórico de solicitações
+         */
+        function renderHistory() {
+            const container = document.getElementById('historyContent');
+            const exportSection = document.getElementById('exportSection');
+            const history = getHistory();
+            
+            // Se não houver histórico, exibe mensagem vazia
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p class="empty-state-text">Nenhuma solicitação realizada ainda.</p>
+                        <p class="empty-state-text">Faça sua primeira solicitação!</p>
+                    </div>
+                `;
+                exportSection.style.display = 'none';
+                return;
+            }
+            
+            // Exibe o botão de exportar
+            exportSection.style.display = 'block';
+            
+            // Gera a tabela de histórico
+            container.innerHTML = `
+                <div class="table-wrapper">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Serviço</th>
+                                <th>Profissional</th>
+                                <th>Data</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${history.map(item => {
+                                // Formata a data para exibição
+                                const formattedDate = formatDate(item.date);
+                                
+                                return `
+                                    <tr>
+                                        <td>${item.clientName}</td>
+                                        <td>${item.category}</td>
+                                        <td>${item.professionalName}</td>
+                                        <td>${formattedDate}</td>
+                                        <td>R$ ${item.value},00</td>
+                                        <td>
+                                            <span class="status-badge scheduled">
+                                                ${item.status}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button 
+                                                class="btn btn-danger" 
+                                                onclick="removeFromHistory(${item.id})"
+                                                aria-label="Excluir solicitação"
+                                            >
+                                                🗑️ Excluir
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        /**
+         * Formata uma data ISO para o formato DD/MM/AAAA
+         * @param {string} dateString - Data no formato YYYY-MM-DD
+         * @returns {string} Data formatada
+         */
+        function formatDate(dateString) {
+            const [year, month, day] = dateString.split('-');
+            return `${day}/${month}/${year}`;
+        }
+        
+        // ================================================
+        // EXPORTAÇÃO CSV
+        // ================================================
+        /*
+        Função para exportar o histórico em formato CSV
+        compatível com Excel
+        */
+        
+        /**
+         * Exporta o histórico de solicitações para um arquivo CSV
+         */
+        function exportToCSV() {
+            const history = getHistory();
+            
+            // Verifica se há dados para exportar
+            if (history.length === 0) {
+                showToast('Não há dados para exportar.', 'error');
+                return;
+            }
+            
+            // Define o cabeçalho do CSV
+            const headers = ['Cliente', 'Categoria', 'Profissional', 'Data', 'Valor'];
+            
+            // Monta as linhas de dados
+            const rows = history.map(item => [
+                // Escapa aspas duplas e envolve em aspas para compatibilidade
+                `"${item.clientName.replace(/"/g, '""')}"`,
+                `"${item.category}"`,
+                `"${item.professionalName}"`,
+                `"${formatDate(item.date)}"`,
+                `"R$ ${item.value},00"`
+            ]);
+            
+            // Monta o conteúdo CSV
+            // Usa BOM (Byte Order Mark) para UTF-8 compatível com Excel
+            const BOM = '\uFEFF';
+            const csvContent = BOM + 
+                headers.join(';') + '\n' +   // Usa ; como separador para Excel PT-BR
+                rows.map(row => row.join(';')).join('\n');
+            
+            // Cria o blob e link de download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            // Configura o download
+            link.setAttribute('href', url);
+            link.setAttribute('download', `FixNow_Relatorio_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            // Adiciona ao DOM, clica e remove
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Exibe mensagem de sucesso
+            showToast('Relatório CSV exportado com sucesso! 📥', 'success');
+        }
+        
+        // ================================================
+        // TOAST - NOTIFICAÇÕES
+        // ================================================
+        /*
+        Função para exibir mensagens de feedback ao usuário
+        */
+        
+        /**
+         * Exibe uma mensagem toast na tela
+         * @param {string} message - Mensagem a ser exibida
+         * @param {string} type - Tipo: 'success' ou 'error'
+         */
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            
+            // Define o conteúdo e estilo
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            
+            // Exibe o toast
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Remove após 3 segundos
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // ================================================
+        // INICIALIZAÇÃO DA APLICAÇÃO
+        // ================================================
+        /*
+        Função principal que inicializa todos os componentes
+        da aplicação quando o DOM estiver carregado
+        */
+        
+        /**
+         * Inicializa a aplicação
+         */
+        function initApp() {
+            // Inicializa a navegação por abas
+            initNavigation();
+            
+            // Renderiza os dados iniciais
+            updateDashboard();
+            renderCategories();
+            renderProfessionals();
+            renderHistory();
+            
+            // Inicializa o formulário
+            initForm();
+            
+            // Configura o botão de exportar CSV
+            document.getElementById('exportCSV').addEventListener('click', exportToCSV);
+            
+            // Log de inicialização (para debug)
+            console.log('FixNow MVP inicializado com sucesso!');
+            console.log('Profissionais cadastrados:', professionals.length);
+            console.log('Categorias disponíveis:', categories.length);
+        }
+        
+        // Aguarda o DOM estar completamente carregado
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
